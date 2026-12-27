@@ -21,6 +21,8 @@ from ..niimbot import PrinterClient
 from ..niimbot.printer import InfoEnum
 from ..config import settings
 
+from .. import auth
+
 router = APIRouter(prefix="/api/printer", tags=["printer"])
 logger = logging.getLogger(__name__)
 
@@ -469,7 +471,7 @@ async def get_printer_status(
         raise HTTPException(status_code=500, detail="Failed to get printer status")
 
 
-@router.get("/models")
+@router.get("/models", dependencies=[Depends(auth.get_current_user)])
 def get_printer_models():
     """
     Get the list of supported NIIMBOT printer models.
@@ -494,7 +496,7 @@ def get_printer_models():
 # System Printer (CUPS) Endpoints
 # ============================================================================
 
-@router.get("/system/available")
+@router.get("/system/available", dependencies=[Depends(auth.get_current_user)])
 def check_system_printers_available():
     """
     Check if system printer integration (CUPS) is available.

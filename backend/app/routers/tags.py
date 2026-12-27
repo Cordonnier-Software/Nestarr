@@ -7,7 +7,9 @@ from ..deps import get_db
 from ..logging_config import get_logger
 
 logger = get_logger(__name__)
-router = APIRouter(prefix="/tags", tags=["tags"])
+from .. import auth
+
+router = APIRouter(prefix="/tags", tags=["tags"], dependencies=[Depends(auth.get_current_user)])
 
 
 @router.get("/", response_model=List[schemas.Tag])

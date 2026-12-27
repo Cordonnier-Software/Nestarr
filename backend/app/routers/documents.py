@@ -65,7 +65,9 @@ def is_host_allowed(hostname: str) -> bool:
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/items", tags=["documents"])
+from .. import auth
+
+router = APIRouter(prefix="/items", tags=["documents"], dependencies=[Depends(auth.get_current_user)])
 
 
 # Allowed file types for document uploads (PDF and TXT)

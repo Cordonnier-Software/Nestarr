@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .deps import get_db
 from .schemas import Token
+from .auth import get_current_user
 import re
 
 # Setup logging FIRST before any other imports that might use logging
@@ -548,7 +549,16 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 (UPLOAD_DIR / "documents").mkdir(exist_ok=True)
 (UPLOAD_DIR / "videos").mkdir(exist_ok=True)
 (UPLOAD_DIR / "location_photos").mkdir(exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+
+
+@app.get("/uploads/{file_path:path}", dependencies=[Depends(get_current_user)])
+def serve_upload(file_path: str):
+    """Serve an uploaded file to a signed-in user (session cookie, bearer token or API key)."""
+    root = UPLOAD_DIR.resolve()
+    target = (root / file_path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(target)
 
 # Mount frontend static files (v2.0 unified container)
 STATIC_DIR = Path("/app/static")

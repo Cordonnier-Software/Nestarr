@@ -13,7 +13,9 @@ from ..upload_utils import MAX_VIDEO_BYTES, read_limited
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/locations", tags=["videos"])
+from .. import auth
+
+router = APIRouter(prefix="/locations", tags=["videos"], dependencies=[Depends(auth.get_current_user)])
 
 # Allowed file types for video uploads
 ALLOWED_VIDEO_TYPES = [

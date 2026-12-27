@@ -8,6 +8,8 @@ from ..auth import get_current_user
 from ..logging_config import get_logger
 
 logger = get_logger(__name__)
+from .. import auth
+
 router = APIRouter(prefix="/settings", tags=["settings"])
 
 
@@ -71,7 +73,7 @@ def update_settings(
     return settings_obj
 
 
-@router.get("/location-categories", response_model=List[str])
+@router.get("/location-categories", response_model=List[str], dependencies=[Depends(auth.get_current_user)])
 def get_location_categories(db: Session = Depends(get_db)):
     """
     Get the list of location categories.

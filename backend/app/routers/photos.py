@@ -14,7 +14,9 @@ from ..upload_utils import MAX_PHOTO_BYTES, read_limited
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/items", tags=["photos"])
+from .. import auth
+
+router = APIRouter(prefix="/items", tags=["photos"], dependencies=[Depends(auth.get_current_user)])
 
 # Allowed file types for photo uploads
 ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"]

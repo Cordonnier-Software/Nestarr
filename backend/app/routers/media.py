@@ -13,7 +13,9 @@ from ..storage import get_storage, extract_storage_path
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/media", tags=["media"])
+from .. import auth
+
+router = APIRouter(prefix="/media", tags=["media"], dependencies=[Depends(auth.get_current_user)])
 
 # Allowed file types
 ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"]

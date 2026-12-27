@@ -547,7 +547,7 @@ def parse_data_tag_response(response_text: str) -> DataTagInfo:
     return result
 
 
-@router.get("/status", response_model=AIStatusResponse)
+@router.get("/status", response_model=AIStatusResponse, dependencies=[Depends(auth.get_current_user)])
 def get_ai_status(db: Session = Depends(get_db)):
     """
     Check if AI detection feature is enabled and configured.
